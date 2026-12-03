@@ -34,9 +34,10 @@
 }
 *,*::before,*::after{box-sizing:border-box;}
 html,body{margin:0!important;padding:0!important;}
-/* Мобильные: тач-скролл внутри fullscreen-iframe. overflow-x режем, по Y — скроллим. */
-html{overflow-x:clip;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-body{background:var(--vld-ink);overflow-x:clip;}
+/* Мобильные: тач-скролл внутри fullscreen-iframe. TH ставит html,body{overflow:hidden
+   !important} в message-iframe — перебиваем двойным селектором + !important. */
+html:root,html:root body{overflow-x:clip!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;}
+body{background:var(--vld-ink);}
 
 .vld-root{
   position:relative;color:var(--vld-bone);font-family:var(--vld-font-body);
