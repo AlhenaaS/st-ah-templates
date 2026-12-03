@@ -37,18 +37,19 @@ html,body{margin:0!important;padding:0!important;}
 /* Мобильные: тач-скролл внутри fullscreen-iframe. TH ставит html,body{overflow:hidden
    !important} в message-iframe — перебиваем двойным селектором + !important. */
 html:root,html:root body{overflow-x:clip!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;}
-body{background:var(--vld-ink);}
+/* Движок даёт сообщение на весь вьюпорт — фон рисуем здесь, до самого низа. */
+body{background:radial-gradient(ellipse at 50% 30%, #1a0d12 0%, var(--vld-ink) 55%, #050408 100%);}
 
 .vld-root{
   position:relative;color:var(--vld-bone);font-family:var(--vld-font-body);
   font-size:17px;line-height:1.55;overflow-x:clip;
-  min-height:64vh;display:flex;flex-direction:column;
+  min-height:100vh;display:flex;flex-direction:column;
   -webkit-font-smoothing:antialiased;
 }
 
 /* ── Scene: общая сцена-контейнер ── */
-.vld-scene{position:relative;display:flex;flex-direction:column;min-height:64vh;
-  padding:26px 22px 30px;isolation:isolate;}
+.vld-scene{position:relative;display:flex;flex-direction:column;min-height:100vh;
+  padding:34px 22px 30px;isolation:isolate;justify-content:center;align-items:center;text-align:center;}
 .vld-scene--center{justify-content:center;align-items:center;text-align:center;}
 
 /* Туман: два медленных слоя */
@@ -426,7 +427,6 @@ window.AHCORE_TEMPLATE = {
         // Визуально-локальное: текущий экран, peek, канвас.
         // Переживает перезаход: bridge.patch({step, answers, vars}).
         const SCREENS = ['prologue', 'contract', 'path', 'detail', 'night', 'book', 'door'];
-        let peekIndex = null;
         let screen = 'prologue';
         let finalizing = false;
         let audioOn = false;
@@ -539,21 +539,32 @@ window.AHCORE_TEMPLATE = {
 
         // ─────────────────────────────────────────────── рендер-хелперы
         const peekBtn = (idx) => `
-<button class="vld-peek-btn" data-action="peek" data-greeting="${idx}">${esc(peekIndex === idx ? t('peekHide') : t('peek'))}</button>`;
+<button class="vld-peek-btn" data-action="peek" data-greeting="${idx}">${esc(t('peek'))}</button>`;
 
-        const peekPanel = () => {
-            if (peekIndex == null) return '';
-            const g = B.greetings[peekIndex] ?? {};
-            const text = SWIPES[peekIndex] ?? '';
-            return `
-<div class="vld-peek-overlay" data-action="peek-close" role="dialog" aria-modal="true">
+        // Peek-модалка — ОТДЕЛЬНЫЙ слой поверх сцены: добавляется/удаляется без
+        // ре-рендера (иначе vld-enter переигрывался бы на каждом открытии — «дёрганье»).
+        let overlayEl = null;
+        function showPeek(idx) {
+            hidePeek();
+            const g = B.greetings[idx] ?? {};
+            const text = SWIPES[idx] ?? '';
+            overlayEl = document.createElement('div');
+            overlayEl.className = 'vld-peek-overlay';
+            overlayEl.setAttribute('data-action', 'peek-close');
+            overlayEl.setAttribute('role', 'dialog');
+            overlayEl.setAttribute('aria-modal', 'true');
+            overlayEl.innerHTML = `
   <div class="vld-peek" data-action="peek-card">
     <div class="vld-peek__title">${esc(g.emoji ?? '❦')} ${esc(g.title ?? '')}
       <button class="vld-peek-btn" data-action="peek-close" style="float:right;margin:-4px -6px 0 10px">✕</button></div>
     <div class="vld-peek__text">${mdLite(text)}</div>
-  </div>
-</div>`;
-        };
+  </div>`;
+            root.appendChild(overlayEl);
+        }
+        function hidePeek() {
+            overlayEl?.remove();
+            overlayEl = null;
+        }
 
         const progress = (num, total) => `
 <div class="vld-progress" aria-hidden="true">
@@ -646,7 +657,6 @@ window.AHCORE_TEMPLATE = {
     <button class="vld-btn vld-btn--ghost" data-action="back" data-to="contract">${esc(t('back'))}</button>
     <button class="vld-btn vld-btn--ghost" data-action="book">${esc(t('skip'))}</button>
   </div>
-  ${peekPanel()}
 </section>`;
         }
 
@@ -739,7 +749,6 @@ window.AHCORE_TEMPLATE = {
   <div class="vld-actions">
     <button class="vld-btn vld-btn--ghost" data-action="back" data-to="prologue">${esc(t('back'))}</button>
   </div>
-  ${peekPanel()}
 </section>`;
         }
 
@@ -782,6 +791,7 @@ window.AHCORE_TEMPLATE = {
 
         function render(next) {
             if (next) screen = next;
+            hidePeek(); // модалка не переживает смену экрана
             if (screen === 'prologue') root.innerHTML = chrome() + scenePrologue();
             else if (screen === 'contract') { root.innerHTML = chrome() + sceneContract(); initSignature(); }
             else if (screen === 'path') root.innerHTML = chrome() + scenePath();
@@ -821,14 +831,11 @@ window.AHCORE_TEMPLATE = {
                 return render('book');
             }
             if (action === 'peek') {
-                const idx = Number(el.dataset.greeting);
-                peekIndex = peekIndex === idx ? null : idx;
-                render();
+                showPeek(Number(el.dataset.greeting));
                 return;
             }
             if (action === 'peek-close') {
-                peekIndex = null;
-                render();
+                hidePeek();
                 return;
             }
             if (action === 'finish') return finish(Number(el.dataset.index));
