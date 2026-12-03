@@ -57,7 +57,41 @@
 <div class="ah-root" id="ah-root"></div>
 
 <script>
+// Сущности собираются конкатенацией: пайплайн рендера сообщения декодирует
+// HTML-entities в интро-фрагменте, литеральные entity-строки в исходнике
+// ломались (класс ошибки движка 0.4.x — шаблон живёт в том же пайплайне).
+const E_AMP = '&' + 'amp;', E_LT = '&' + 'lt;', E_GT = '&' + 'gt;', E_QUOT = '&' + 'quot;', E_APOS = '&' + '#39;';
+const esc = (s) => String(s ?? '')
+    .replaceAll('&', E_AMP).replaceAll('<', E_LT).replaceAll('>', E_GT)
+    .replaceAll('"', E_QUOT).replaceAll("'", E_APOS);
+const mdLite = (s) => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+
 window.AHCORE_TEMPLATE = {
+    /**
+     * Хэдер истории (опциональный хук): движок вызывает его вместо встроенного
+     * хэдера на завершённых чатах. st из bridge.state — актуальный greeting.
+     * @param {object} bridge  мост движка
+     * @param {Element} host   контейнер #ahcore-app
+     */
+    header(bridge, host) {
+        const B = bridge;
+        const g = B.greetings[B.state.greeting] ?? {};
+        const title = g.title || B.strings.startFallback;
+        host.querySelector('#ah-root').innerHTML = `
+<div class="ah-header">
+  <span class="ah-header__emoji">${esc(g.emoji ?? '📖')}</span>
+  <span class="ah-header__title">${esc(title)}</span>
+  <button class="ah-header__restart" data-action="restart" title="${esc(B.strings.restart)}">↺</button>
+</div>`;
+        host.addEventListener('click', (e) => {
+            const el = e.target.closest('[data-action="restart"]');
+            if (el && host.contains(el)) B.restart();
+        });
+    },
+
     /**
      * @param {object} bridge  мост движка: {lang, greetings, swipes, strings, theme,
      *                         state, skip, showProgress, patch, finalize, restart}
@@ -69,17 +103,6 @@ window.AHCORE_TEMPLATE = {
         const S = B.strings;
 
         //----------------------------------------------------------------- утилиты
-        // Сущности собираются конкатенацией: пайплайн рендера сообщения декодирует
-        // HTML-entities в интро-фрагменте, литеральные entity-строки в исходнике
-        // ломались (класс ошибки движка 0.4.x — шаблон живёт в том же пайплайне).
-        const E_AMP = '&' + 'amp;', E_LT = '&' + 'lt;', E_GT = '&' + 'gt;', E_QUOT = '&' + 'quot;', E_APOS = '&' + '#39;';
-        const esc = (s) => String(s ?? '')
-            .replaceAll('&', E_AMP).replaceAll('<', E_LT).replaceAll('>', E_GT)
-            .replaceAll('"', E_QUOT).replaceAll("'", E_APOS);
-        const mdLite = (s) => esc(s)
-            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-            .replace(/\n/g, '<br>');
         const rt = (v) => {
             if (v == null) return '';
             if (typeof v === 'string') return v;
