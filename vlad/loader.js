@@ -13,7 +13,7 @@
  */
 
 const AHCORE_REPO = { user: 'AlhenaaS', name: 'st-ah-core', branch: 'main' };
-const AHCORE_TEMPLATES = { user: 'AlhenaaS', name: 'AlhenaTemplates', ref: 'main' };
+const AHCORE_TEMPLATES = { user: 'AlhenaaS', name: 'st-ah-templates', ref: 'main' };
 // Фоллбэк на случай недоступности GitHub (локальная разработка/оффлайн).
 const AHCORE_DEV_BASE = 'http://127.0.0.1:8123';
 

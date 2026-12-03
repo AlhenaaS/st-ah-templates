@@ -1,11 +1,11 @@
-# AlhenaTemplates
+# st-ah-templates
 
 Шаблоны интро-визардов для [AlhenaCore](../AlhenaCore) v3. Один бот — одна папка.
 Движок (st-ah-core) при старте визарда fetch'ит шаблон и инлайнит его в интро-iframe;
 весь UI — шаги, переходы, подсмотр, chooser — живёт здесь, движок остаётся тонким хостом.
 
 ```
-AlhenaTemplates/
+st-ah-templates/
 └── <bot>/            ← папка = имя бота в URL
     └── index.html    ← один файл: <style> + разметка + <script>
 ```
@@ -92,7 +92,7 @@ hover-↺ рестарт; если берёшь хэдер на себя — д�
 ## Локальная разработка
 
 ```bash
-cd AlhenaTemplates
+cd st-ah-templates
 node tools/dev-server.mjs          # http://127.0.0.1:8123/seraphina/index.html
 ```
 
