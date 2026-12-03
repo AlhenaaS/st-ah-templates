@@ -1,0 +1,397 @@
+<!-- ══════════════════════════════════════════════════════════════
+  AlhenaCore v3 template: seraphina-forest
+  Один файл: стили + разметка-корень + скрипт (mount через мост движка).
+  Шаги, when-условия и роутинг живут здесь — сериализация не нужна.
+══════════════════════════════════════════════════════════════ -->
+<style>
+.ah-root{color:var(--ah-text,#dddddd);font-family:var(--ah-font,system-ui,sans-serif);
+  display:flex;flex-direction:column;gap:14px;min-height:58vh;padding:6px 2px;}
+.ah-head{display:flex;flex-direction:column;gap:4px;}
+.ah-title{margin:0;font-size:1.35em;font-weight:700;letter-spacing:.02em;}
+.ah-subtitle{margin:0;opacity:.75;font-size:.95em;}
+.ah-body{line-height:1.55;font-size:1em;opacity:.95;}
+.ah-body img{max-width:100%;border-radius:10px;border:1px solid var(--ah-border,rgba(128,128,128,.35));}
+.ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.ah-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;cursor:pointer;
+  padding:14px;border-radius:12px;border:1px solid var(--ah-border,rgba(128,128,128,.35));
+  background:color-mix(in srgb,var(--ah-tint,#1a1a22) 60%,transparent);
+  color:inherit;font:inherit;transition:border-color .15s,transform .15s;}
+.ah-card:hover{border-color:var(--ah-accent);transform:translateY(-2px);}
+.ah-card__emoji{font-size:1.5em;}
+.ah-card__name{font-weight:700;padding-right:70px;}
+.ah-card__tags{font-size:.8em;color:var(--ah-accent2);letter-spacing:.04em;text-transform:uppercase;}
+.ah-card__desc{font-size:.88em;opacity:.8;line-height:1.4;}
+.ah-list{display:flex;flex-direction:column;gap:8px;}
+.ah-greet{position:relative;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;padding:12px 14px;
+  border-radius:10px;border:1px solid var(--ah-border,rgba(128,128,128,.35));
+  background:color-mix(in srgb,var(--ah-tint,#1a1a22) 60%,transparent);
+  color:inherit;font:inherit;transition:border-color .15s;}
+.ah-greet:hover{border-color:var(--ah-accent);}
+.ah-greet__emoji{font-size:1.3em;}
+.ah-greet__text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.ah-greet__title{font-weight:700;}
+.ah-greet__excerpt{font-size:.85em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ah-greet__pick{font-size:.8em;color:var(--ah-accent);white-space:nowrap;}
+.ah-peek-btn{position:absolute;top:8px;right:8px;background:transparent;border:none;color:var(--ah-accent);cursor:pointer;
+  font:inherit;font-size:.72em;opacity:.65;padding:2px 8px;border-radius:6px;transition:opacity .15s,background .15s;}
+.ah-peek-btn:hover{opacity:1;background:color-mix(in srgb,var(--ah-accent) 15%,transparent);}
+.ah-peek{border:1px solid var(--ah-border,rgba(128,128,128,.35));border-left:3px solid var(--ah-accent);border-radius:10px;
+  padding:12px 14px;background:color-mix(in srgb,var(--ah-tint,#1a1a22) 40%,transparent);}
+.ah-peek__title{font-weight:700;margin-bottom:6px;}
+.ah-peek__text{font-size:.92em;line-height:1.5;opacity:.9;max-height:240px;overflow-y:auto;}
+.ah-footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:auto;}
+.ah-btn{cursor:pointer;padding:9px 18px;border-radius:10px;font:inherit;font-weight:600;
+  border:1px solid var(--ah-border,rgba(128,128,128,.35));transition:filter .15s,border-color .15s;}
+.ah-btn--primary{background:var(--ah-accent);border-color:var(--ah-accent);color:var(--ah-tint,#1a1a22);}
+.ah-btn--primary:hover{filter:brightness(1.15);}
+.ah-btn--ghost{background:transparent;color:inherit;opacity:.8;}
+.ah-btn--ghost:hover{border-color:var(--ah-accent);opacity:1;}
+.ah-progress{display:flex;align-items:center;gap:10px;}
+.ah-progress__label{font-size:.78em;opacity:.6;letter-spacing:.08em;}
+.ah-dot{width:7px;height:7px;border-radius:50%;background:var(--ah-border,rgba(128,128,128,.35));display:inline-block;margin-right:4px;}
+.ah-dot--done{background:var(--ah-accent2);}
+.ah-dot--cur{background:var(--ah-accent);transform:scale(1.25);}
+@media (max-width:520px){.ah-grid{grid-template-columns:1fr;}}
+</style>
+
+<div class="ah-root" id="ah-root"></div>
+
+<script>
+window.AHCORE_TEMPLATE = {
+    /**
+     * @param {object} bridge  мост движка: {lang, greetings, swipes, strings, theme,
+     *                         state, skip, showProgress, patch, finalize, restart}
+     * @param {Element} host   контейнер #ahcore-app
+     */
+    mount(bridge, host) {
+        const B = bridge;
+        const L = B.lang;
+        const S = B.strings;
+
+        //----------------------------------------------------------------- утилиты
+        const esc = (s) => String(s ?? '')
+            .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+        const mdLite = (s) => esc(s)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>');
+        const rt = (v) => {
+            if (v == null) return '';
+            if (typeof v === 'string') return v;
+            if (typeof v === 'object') return String(v[L] ?? v.en ?? Object.values(v).find((x) => x != null) ?? '');
+            return String(v);
+        };
+
+        //----------------------------------------------------------------- шаги визарда
+        // when — обычные функции, сериализовать не нужно. greeting — индекс свайпа.
+        const STEPS = [
+            {
+                id: 'lore', type: 'info', skippable: true,
+                title: { ru: 'Лес Элдории', en: 'The Forest of Eldoria' },
+                subtitle: { ru: 'Прежде чем открыть глаза — осмотрись', en: 'Before you open your eyes — look around' },
+                html: {
+                    ru: `<p>Ты очнулась в хижине на опушке древнего леса. Магия здесь — не сказка:
+она в соке деревьев, в росе, в том, как внимательно смотрит на тебя целительница.</p>
+<p><i>Слушай лес. Он не терпит лжи.</i></p>`,
+                    en: `<p>You woke in a hut at the forest edge. Magic here is no fairy tale:
+it lives in tree sap, in dew, in the attentive gaze of your healer.</p>
+<p><i>Listen to the forest. It does not tolerate lies.</i></p>`,
+                },
+            },
+            {
+                id: 'begin', type: 'choice',
+                title: { ru: 'Как начинается твоя история?', en: 'How does your story begin?' },
+                subtitle: { ru: 'Выбор определит первое сообщение', en: 'Your choice defines the first message' },
+                options: [
+                    {
+                        id: 'rest', emoji: '🍵',
+                        name: { ru: 'Остаться у очага', en: 'Stay by the hearth' },
+                        tags: { ru: 'покой • доверие', en: 'rest • trust' },
+                        description: { ru: 'Чай ещё горячий, а Серафина рядом.', en: 'The tea is still warm, and Seraphina is near.' },
+                        greeting: 0, vars: { path: 'hearth' },
+                    },
+                    {
+                        id: 'walk', emoji: '🌿',
+                        name: { ru: 'Прогулка по лесу', en: 'Walk in the forest' },
+                        tags: { ru: 'тропы • лес', en: 'paths • woods' },
+                        description: { ru: 'Мшистая тропа и разговоры под кронами.', en: 'A mossy path and talk beneath the canopy.' },
+                        goto: 'trail', vars: { path: 'walk' },
+                    },
+                    {
+                        id: 'magic', emoji: '✨',
+                        name: { ru: 'Спросить о магии', en: 'Ask about magic' },
+                        tags: { ru: 'чары • урок', en: 'charms • lesson' },
+                        description: { ru: 'Зелёное свечение зовёт к знанию.', en: 'The green glow beckons toward knowledge.' },
+                        greeting: 2, vars: { path: 'magic' },
+                    },
+                ],
+            },
+            {
+                // when: шаг виден только тем, кто выбрал прогулку
+                id: 'trail', type: 'choice', skippable: true,
+                when: (answers, vars) => answers.begin === 'walk' || vars.path === 'walk',
+                title: { ru: 'Тропа под кронами', en: 'The trail beneath the canopy' },
+                subtitle: { ru: 'Ты выбрала прогулку — вот что ты видишь', en: 'You chose to walk — here is what you see' },
+                options: [
+                    {
+                        id: 'to_the_stream', emoji: '💧',
+                        name: { ru: 'Пойти к Серебряному ручью', en: 'Approach the Silver Stream' },
+                        tags: { ru: 'вода • граница', en: 'water • border' },
+                        description: { ru: 'Начало истории у воды.', en: 'The story begins by the water.' },
+                        greeting: 1,
+                    },
+                    {
+                        id: 'stay_path', emoji: '🌲',
+                        name: { ru: 'Остаться на тропе', en: 'Stay on the path' },
+                        tags: { ru: 'осторожность', en: 'caution' },
+                        description: { ru: 'Начало истории в тени крон.', en: 'The story begins in the shade.' },
+                        greeting: 0,
+                    },
+                ],
+            },
+        ];
+
+        //----------------------------------------------------------------- состояние
+        // Визуально-локальное (умирает с iframe): открытая панель подсмотра,
+        // экран chooser, флаг завершённости (state-снапшот моста не обновляется).
+        let peekIndex = null;
+        let screen = B.state.screen === 'chooser' ? 'chooser' : null;
+        let done = Boolean(B.state.completed);
+        // Гвард финала: bridge.finalize асинхронен, повторный клик до завершения
+        // вставил бы приветствие дважды. При ошибке флаг сбрасывается (retry).
+        let finalizing = false;
+        // Переживает перезаход через bridge.patch → state шага/ответов.
+        let answers = { ...(B.state.answers ?? {}) };
+        let vars = { ...(B.state.vars ?? {}) };
+        let cur = STEPS.some((s) => s.id === B.state.step) ? B.state.step : STEPS[0].id;
+
+        const stepIdx = (id) => STEPS.findIndex((s) => s.id === id);
+        const whenOK = (item) => !item.when || Boolean(item.when(answers, vars));
+        const persist = () => B.patch({ step: cur, answers, vars });
+
+        //----------------------------------------------------------------- рендер
+        const peekBtn = (greetingIndex) => {
+            if (!Number.isInteger(greetingIndex)) return '';
+            const label = peekIndex === greetingIndex ? S.peekHide : S.peek;
+            return `<button class="ah-peek-btn" data-action="peek" data-greeting="${greetingIndex}">👁 ${esc(label)}</button>`;
+        };
+
+        const peekPanel = () => {
+            if (peekIndex == null) return '';
+            const g = B.greetings[peekIndex] ?? {};
+            const text = B.swipes[peekIndex] ?? '';
+            return `
+<div class="ah-peek">
+  <div class="ah-peek__title">${esc(g.emoji ?? '👁')} ${esc(g.title ?? '')}</div>
+  <div class="ah-peek__text">${mdLite(text)}</div>
+</div>`;
+        };
+
+        const progressHtml = () => {
+            if (!B.showProgress || STEPS.length < 2) return '';
+            const visible = STEPS.filter(whenOK);
+            if (visible.length === 0) return '';
+            const pos = visible.findIndex((s) => s.id === cur);
+            const num = pos >= 0 ? pos + 1 : visible.length;
+            const dots = visible.map((s) => {
+                const p = visible.findIndex((x) => x.id === s.id);
+                const cls = s.id === cur ? ' ah-dot--cur' : (p < visible.findIndex((x) => x.id === cur) ? ' ah-dot--done' : '');
+                return `<span class="ah-dot${cls}"></span>`;
+            }).join('');
+            return `<div class="ah-progress"><span class="ah-progress__label">${esc(String(num))} / ${esc(String(visible.length))}</span>${dots}</div>`;
+        };
+
+        const restartBtn = () =>
+            `<button class="ah-btn ah-btn--ghost" data-action="restart">↺ ${esc(S.restart)}</button>`;
+
+        const skipBtn = (step) => {
+            if (B.skip === false) return '';
+            if (step && step.skippable === false) return '';
+            return `<button class="ah-btn ah-btn--ghost" data-action="skip">${esc(S.skip)}</button>`;
+        };
+
+        const renderInfo = (step) => `
+${progressHtml()}
+<header class="ah-head">
+  <h2 class="ah-title">${esc(rt(step.title))}</h2>
+  ${step.subtitle ? `<p class="ah-subtitle">${esc(rt(step.subtitle))}</p>` : ''}
+</header>
+<div class="ah-body">${rt(step.html)}</div>
+<footer class="ah-footer">
+  ${restartBtn()}
+  ${skipBtn(step)}
+  <button class="ah-btn ah-btn--primary" data-action="next">${esc(S.next)}</button>
+</footer>`;
+
+        const renderChoice = (step) => {
+            const options = step.options.filter(whenOK);
+            const cards = options.map((o) => `
+  <div class="ah-card" data-action="choose" data-option="${esc(o.id)}" role="button" tabindex="0">
+    ${peekBtn(o.greeting)}
+    <span class="ah-card__emoji">${esc(o.emoji)}</span>
+    <span class="ah-card__name">${esc(rt(o.name))}</span>
+    ${o.tags ? `<span class="ah-card__tags">${esc(rt(o.tags))}</span>` : ''}
+    ${o.description ? `<span class="ah-card__desc">${esc(rt(o.description))}</span>` : ''}
+  </div>`).join('');
+            return `
+${progressHtml()}
+<header class="ah-head">
+  <h2 class="ah-title">${esc(rt(step.title))}</h2>
+  ${step.subtitle ? `<p class="ah-subtitle">${esc(rt(step.subtitle))}</p>` : ''}
+</header>
+<div class="ah-grid">${cards}</div>
+${peekPanel()}
+<footer class="ah-footer">
+  ${restartBtn()}
+  ${skipBtn(step)}
+</footer>`;
+        };
+
+        const renderChooser = () => {
+            const items = B.greetings.map((g) => `
+  <div class="ah-greet" data-action="choose-greeting" data-index="${g.index}" role="button" tabindex="0">
+    <span class="ah-greet__emoji">${esc(g.emoji)}</span>
+    <span class="ah-greet__text">
+      <span class="ah-greet__title">${esc(g.title)}</span>
+      ${g.excerpt ? `<span class="ah-greet__excerpt">${esc(g.excerpt)}</span>` : ''}
+    </span>
+    ${peekBtn(g.index)}
+    <span class="ah-greet__pick">${esc(S.pick)}</span>
+  </div>`).join('');
+            return `
+<header class="ah-head">
+  <h2 class="ah-title">${esc(S.chooserTitle)}</h2>
+  <p class="ah-subtitle">${esc(S.chooserHint)}</p>
+</header>
+<div class="ah-list">${items}</div>
+${peekPanel()}
+<footer class="ah-footer">
+  ${restartBtn()}
+  <button class="ah-btn ah-btn--ghost" data-action="chooser-back">${esc(S.chooserBack)}</button>
+</footer>`;
+        };
+
+        const render = () => {
+            if (done) return; // движок уже заменил контент хэдером
+            let html = '';
+            if (screen === 'chooser') {
+                html = renderChooser();
+            } else {
+                const step = STEPS.find((s) => s.id === cur) ?? STEPS[0];
+                html = step.type === 'choice' ? renderChoice(step) : renderInfo(step);
+            }
+            host.querySelector('#ah-root').innerHTML = html;
+        };
+
+        //----------------------------------------------------------------- роутинг
+        const show = (id) => {
+            cur = id;
+            peekIndex = null;
+            screen = null;
+            persist();
+            render();
+        };
+
+        /** Первый видимый шаг после заданного; null — видимых дальше нет. */
+        const nextVisible = (fromIdx) => {
+            for (let i = fromIdx; i < STEPS.length; i++) {
+                if (whenOK(STEPS[i])) return STEPS[i].id;
+            }
+            return null;
+        };
+
+        const advance = (fromIdx, gotoId) => {
+            if (gotoId) {
+                const t = stepIdx(gotoId);
+                if (t >= 0 && whenOK(STEPS[t])) return show(gotoId);
+            }
+            const next = nextVisible(fromIdx);
+            return next ? show(next) : finish(0);
+        };
+
+        async function finish(greetingIndex) {
+            if (finalizing || done) return;
+            finalizing = true;
+            try {
+                await B.finalize(greetingIndex);
+                done = true; // движок заменил контент хэдером — шаблон больше не рендерит
+            } finally {
+                finalizing = false;
+            }
+        }
+
+        const choose = (step, optionId) => {
+            const option = step.options.find((o) => o.id === optionId);
+            if (!option) return render();
+            answers = { ...answers, [step.id]: option.id };
+            vars = { ...vars, ...(option.vars ?? {}) };
+            if (Number.isInteger(option.greeting)) return finish(option.greeting);
+            const fromIdx = stepIdx(step.id) + 1;
+            if (option.goto) {
+                const t = stepIdx(option.goto);
+                if (t >= 0 && whenOK(STEPS[t])) return show(option.goto);
+            }
+            advance(fromIdx, null);
+        };
+
+        //----------------------------------------------------------------- события
+        const onAction = (el) => {
+            if (done) return;
+            const action = el.dataset.action;
+            if (action === 'next') {
+                const step = STEPS.find((s) => s.id === cur);
+                return advance(stepIdx(cur) + 1, step?.goto);
+            }
+            if (action === 'choose') {
+                const step = STEPS.find((s) => s.id === cur);
+                if (!step) return render();
+                return choose(step, el.dataset.option);
+            }
+            if (action === 'skip') {
+                if (B.skip === 'chooser') {
+                    screen = 'chooser';
+                    peekIndex = null;
+                    B.patch({ screen: 'chooser' });
+                    return render();
+                }
+                return finish(0);
+            }
+            if (action === 'choose-greeting') return finish(Number(el.dataset.index));
+            if (action === 'peek') {
+                const idx = Number(el.dataset.greeting);
+                peekIndex = peekIndex === idx ? null : idx;
+                render();
+                host.querySelector('.ah-peek')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            if (action === 'chooser-back') {
+                screen = null;
+                peekIndex = null;
+                B.patch({ screen: null });
+                return render();
+            }
+            if (action === 'restart') {
+                return B.restart();
+            }
+        };
+
+        // Делегированный клик: closest находит самого вложенного (peek внутри карточки
+        // не триггерит выбор карточки).
+        host.addEventListener('click', (e) => {
+            const el = e.target.closest('[data-action]');
+            if (!el || !host.contains(el)) return;
+            Promise.resolve(onAction(el)).catch((err) => console.error('[AlhenaCore template]', err));
+        });
+        host.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const el = e.target.closest('[data-action]');
+            if (!el || !host.contains(el)) return;
+            e.preventDefault();
+            Promise.resolve(onAction(el)).catch((err) => console.error('[AlhenaCore template]', err));
+        });
+
+        render();
+    },
+};
+</script>
