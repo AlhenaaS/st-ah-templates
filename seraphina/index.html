@@ -2,6 +2,11 @@
   AlhenaCore v3 template: seraphina-forest
   Один файл: стили + разметка-корень + скрипт (mount через мост движка).
   Шаги, when-условия и роутинг живут здесь — сериализация не нужна.
+
+  CSS самодостаточен: шаблон открывается в браузере как превью без движка.
+  Базовые правила дублируют BASE_CSS движка (engine/engine.js) — при изменении
+  там синхронизируй здесь вручную (слои: движок инлайнит свои стили в тот же
+  iframe, этот блок перекрывает их).
 ══════════════════════════════════════════════════════════════ -->
 <style>
 .ah-root{color:var(--ah-text,#dddddd);font-family:var(--ah-font,system-ui,sans-serif);
@@ -19,8 +24,12 @@
   background:color-mix(in srgb,var(--ah-tint,#1a1a22) 60%,transparent);
   color:inherit;font:inherit;transition:border-color .15s,transform .15s;}
 .ah-card:hover{border-color:var(--ah-accent);transform:translateY(-2px);}
+/* Emoji + peek-кнопка в одной строке (синхронно с BASE_CSS движка):
+   кнопка не наезжает на длинные имена. */
+.ah-card__top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;}
+.ah-card__top .ah-peek-btn{position:static;}
 .ah-card__emoji{font-size:1.5em;}
-.ah-card__name{font-weight:700;padding-right:70px;}
+.ah-card__name{font-weight:700;}
 .ah-card__tags{font-size:.8em;color:var(--ah-accent2);letter-spacing:.04em;text-transform:uppercase;}
 .ah-card__desc{font-size:.88em;opacity:.8;line-height:1.4;}
 .ah-list{display:flex;flex-direction:column;gap:8px;}
@@ -257,8 +266,10 @@ ${progressHtml()}
             const options = step.options.filter(whenOK);
             const cards = options.map((o) => `
   <div class="ah-card" data-action="choose" data-option="${esc(o.id)}" role="button" tabindex="0">
-    ${peekBtn(o.greeting)}
-    <span class="ah-card__emoji">${esc(o.emoji)}</span>
+    <div class="ah-card__top">
+      <span class="ah-card__emoji">${esc(o.emoji)}</span>
+      ${peekBtn(o.greeting)}
+    </div>
     <span class="ah-card__name">${esc(rt(o.name))}</span>
     ${o.tags ? `<span class="ah-card__tags">${esc(rt(o.tags))}</span>` : ''}
     ${o.description ? `<span class="ah-card__desc">${esc(rt(o.description))}</span>` : ''}
