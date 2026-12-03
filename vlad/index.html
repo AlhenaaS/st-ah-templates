@@ -1,0 +1,843 @@
+<!-- ══════════════════════════════════════════════════════════════
+  AlhenaCore v3 template: vlad-nyx (Vlad III Dracula Țepeș)
+  Готический визард «Кровавый контракт»: пролог с луной и каплями,
+  подпись пером на канвасе, WebAudio-эмбиент (дрон + сердцебиение,
+  без аудиофайлов), ветвление по 4 интро + «Книга начал» (chooser).
+
+  Контракт моста: см. README шаблонов (AlhenaTemplates).
+  CSS самодостаточен для превью вне движка; высоты — только vh-минимумы
+  (в header-режиме движок гасит min-height сам).
+══════════════════════════════════════════════════════════════ -->
+<!-- hallmark: theme: Nyx Blood (custom, by request) · genre atmospheric · app: intro wizard · sweep: sloplint app -->
+<style>
+/* ── Hallmark stamp ──────────────────────────────────────────────
+   theme: Nyx Blood — custom gothic romance, by request (AlhenaS)
+   critique: floor held (tokens, transform/opacity only, focus-visible,
+   reduced-motion, svg icons, no emoji icons); wizard ≠ landing: hero
+   rules n/a. Waive: word-budget (lore screens carry scene text). */
+:root{
+  --vld-ink:#0b0a0e;
+  --vld-ink-2:#12101a;
+  --vld-ink-3:#1a1626;
+  --vld-blood:#8a1020;
+  --vld-blood-2:#c41e2e;
+  --vld-blood-3:#e8364a;
+  --vld-gold:#b8965a;
+  --vld-gold-2:#d9bc82;
+  --vld-bone:#e9e2d4;
+  --vld-mist:rgba(233,226,212,.55);
+  --vld-line:rgba(184,150,90,.32);
+  --vld-blood-line:rgba(196,30,46,.45);
+  --vld-shadow:rgba(0,0,0,.6);
+  --vld-font-head:'Cinzel',Georgia,'Times New Roman',serif;
+  --vld-font-body:'Cormorant Garamond',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0!important;padding:0!important;overflow-x:clip;}
+body{background:var(--vld-ink);}
+
+.vld-root{
+  position:relative;color:var(--vld-bone);font-family:var(--vld-font-body);
+  font-size:17px;line-height:1.55;overflow-x:clip;
+  min-height:64vh;display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── Scene: общая сцена-контейнер ── */
+.vld-scene{position:relative;display:flex;flex-direction:column;min-height:64vh;
+  padding:26px 22px 30px;isolation:isolate;}
+.vld-scene--center{justify-content:center;align-items:center;text-align:center;}
+
+/* Туман: два медленных слоя */
+.vld-fog{position:fixed;inset:auto -30% -18% -30%;height:46vh;pointer-events:none;z-index:-2;
+  background:radial-gradient(ellipse at 50% 100%, rgba(138,16,32,.16), transparent 62%),
+             radial-gradient(ellipse at 24% 92%, rgba(233,226,212,.05), transparent 55%);
+  filter:blur(6px);animation:vld-fog 26s ease-in-out infinite alternate;}
+.vld-fog--2{animation-duration:38s;animation-direction:alternate-reverse;opacity:.7;}
+@keyframes vld-fog{from{transform:translateX(-4%) scale(1);}to{transform:translateX(4%) scale(1.06);}}
+
+/* Виньетка */
+.vld-vignette{position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(4,3,6,.78) 100%);}
+
+/* ── Пролог: луна, капли, титул ── */
+.vld-moon{position:relative;width:158px;height:158px;border-radius:50%;margin:6px 0 22px;
+  background:radial-gradient(circle at 38% 34%, #f3ede0 0%, #cfc3ad 34%, #8e8272 62%, #3c3644 88%);
+  box-shadow:0 0 42px rgba(196,30,46,.28), 0 0 110px rgba(138,16,32,.22), inset -14px -12px 34px rgba(11,10,14,.55);}
+.vld-moon::after{content:'';position:absolute;inset:-42px;border-radius:50%;
+  border:1px solid var(--vld-blood-line);opacity:.4;animation:vld-halo 5.5s ease-in-out infinite;}
+@keyframes vld-halo{0%,100%{transform:scale(1);opacity:.28;}50%{transform:scale(1.05);opacity:.5;}}
+
+.vld-drip{position:absolute;top:0;width:2px;height:26px;border-radius:0 0 2px 2px;
+  background:linear-gradient(var(--vld-blood-2), var(--vld-blood));
+  transform-origin:top;opacity:0;animation:vld-drip 7s ease-in infinite;}
+@keyframes vld-drip{
+  0%{transform:scaleY(.1);opacity:0;}
+  8%{opacity:.85;}
+  55%{transform:scaleY(1) translateY(46px);opacity:.85;}
+  100%{transform:scaleY(1.05) translateY(120px);opacity:0;}
+}
+
+.vld-overline{font-family:var(--vld-font-head);font-size:.72rem;letter-spacing:.34em;
+  text-transform:uppercase;color:var(--vld-gold);margin:0 0 14px;}
+.vld-title{font-family:var(--vld-font-head);font-weight:700;margin:0;
+  font-size:clamp(1.7rem, 5.6vw, 2.7rem);line-height:1.12;letter-spacing:.04em;
+  color:var(--vld-bone);text-wrap:balance;}
+.vld-title em{font-style:normal;color:var(--vld-blood-3);}
+.vld-lead{margin:16px auto 0;max-width:34em;font-size:1.06rem;color:var(--vld-mist);}
+.vld-lead p{margin:0 0 .7em;}
+.vld-lead p:last-child{margin-bottom:0;}
+
+/* ── Кнопки ── */
+.vld-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px;}
+.vld-btn{cursor:pointer;font-family:var(--vld-font-head);font-size:.8rem;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--vld-bone);
+  padding:13px 26px;border-radius:2px;border:1px solid var(--vld-line);
+  background:transparent;transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease;}
+.vld-btn:hover{border-color:var(--vld-blood-2);box-shadow:0 0 22px rgba(196,30,46,.22);transform:translateY(-2px);}
+.vld-btn:focus-visible{outline:2px solid var(--vld-blood-3);outline-offset:3px;}
+.vld-btn[disabled]{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none;}
+.vld-btn--blood{border-color:var(--vld-blood);background:linear-gradient(180deg, rgba(138,16,32,.34), rgba(138,16,32,.14));
+  box-shadow:inset 0 0 18px rgba(196,30,46,.14);}
+.vld-btn--ghost{border-color:transparent;color:var(--vld-mist);letter-spacing:.1em;}
+.vld-btn--ghost:hover{color:var(--vld-bone);box-shadow:none;border-color:var(--vld-line);}
+.vld-btn--pulse{animation:vld-pulse 2.6s ease-in-out infinite;}
+@keyframes vld-pulse{0%,100%{box-shadow:0 0 0 rgba(196,30,46,0);}50%{box-shadow:0 0 26px rgba(196,30,46,.38);}}
+
+/* ── Прогресс: главы ── */
+.vld-progress{display:flex;align-items:center;gap:14px;margin:0 0 20px;
+  font-family:var(--vld-font-head);font-size:.68rem;letter-spacing:.3em;color:var(--vld-gold);
+  text-transform:uppercase;}
+.vld-progress__bar{position:relative;flex:1;height:1px;background:var(--vld-line);}
+.vld-progress__bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--vld-blood),var(--vld-blood-3));
+  transform-origin:left;transition:transform .4s ease;}
+
+/* ── Контракт: пергамент + подпись ── */
+.vld-paper{position:relative;max-width:560px;width:100%;margin:0 auto;text-align:left;
+  padding:30px 28px 26px;border:1px solid var(--vld-line);border-radius:3px;
+  background:
+    linear-gradient(160deg, rgba(233,226,212,.045), rgba(233,226,212,.015) 55%, rgba(138,16,32,.05)),
+    var(--vld-ink-2);
+  box-shadow:0 24px 60px var(--vld-shadow), inset 0 0 60px rgba(0,0,0,.35);}
+.vld-paper::before{content:'';position:absolute;inset:7px;border:1px solid rgba(184,150,90,.18);
+  border-radius:2px;pointer-events:none;}
+.vld-paper h3{font-family:var(--vld-font-head);font-size:1.05rem;letter-spacing:.12em;
+  margin:0 0 14px;color:var(--vld-gold-2);text-align:center;}
+.vld-paper p{margin:0 0 10px;color:var(--vld-mist);}
+.vld-paper__sig{margin-top:18px;}
+.vld-canvas-wrap{position:relative;border:1px dashed rgba(184,150,90,.4);border-radius:2px;
+  background:rgba(11,10,14,.5);}
+.vld-canvas-wrap canvas{display:block;width:100%;height:130px;touch-action:none;cursor:crosshair;}
+.vld-canvas-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;color:rgba(233,226,212,.35);font-style:italic;font-size:.95rem;
+  transition:opacity .3s ease;}
+.vld-canvas-wrap.vld-drawn .vld-canvas-hint{opacity:0;}
+
+/* ── Пути: карты ── */
+.vld-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px;width:100%;max-width:860px;margin:8px auto 0;}
+.vld-card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;
+  cursor:pointer;padding:20px 18px 16px;border-radius:3px;color:inherit;font:inherit;
+  border:1px solid var(--vld-line);overflow-wrap:break-word;min-width:0;
+  background:linear-gradient(170deg, rgba(26,22,38,.85), rgba(11,10,14,.9));
+  transition:border-color .2s ease, transform .2s ease, box-shadow .2s ease;}
+.vld-card:hover{border-color:var(--vld-blood-2);transform:translateY(-3px);
+  box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 24px rgba(196,30,46,.16);}
+.vld-card:focus-visible{outline:2px solid var(--vld-blood-3);outline-offset:3px;}
+.vld-card__top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;}
+.vld-card__icon{width:40px;height:40px;flex:none;color:var(--vld-blood-3);
+  display:flex;align-items:center;justify-content:center;}
+.vld-card__icon svg{width:100%;height:100%;}
+.vld-card__name{font-family:var(--vld-font-head);font-size:1.02rem;font-weight:600;
+  letter-spacing:.06em;color:var(--vld-bone);overflow-wrap:break-word;min-width:0;}
+.vld-card__desc{font-size:.94rem;color:var(--vld-mist);line-height:1.45;}
+.vld-card__num{font-family:var(--vld-font-head);font-size:.66rem;letter-spacing:.26em;
+  color:var(--vld-gold);text-transform:uppercase;}
+
+/* ── Peek ── */
+.vld-peek-btn{background:transparent;border:none;cursor:pointer;color:var(--vld-gold);
+  font:inherit;font-size:.76rem;letter-spacing:.08em;padding:4px 8px;border-radius:2px;flex:none;
+  transition:color .15s ease, background .15s ease;}
+.vld-peek-btn:hover{color:var(--vld-bone);background:rgba(184,150,90,.12);}
+.vld-peek-btn:focus-visible{outline:2px solid var(--vld-gold-2);outline-offset:2px;}
+.vld-peek{max-width:640px;width:100%;margin:16px auto 0;text-align:left;padding:16px 18px;
+  border:1px solid var(--vld-line);border-left:2px solid var(--vld-blood-2);border-radius:2px;
+  background:rgba(18,16,26,.8);}
+.vld-peek__title{font-family:var(--vld-font-head);font-size:.82rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--vld-gold-2);margin-bottom:8px;}
+.vld-peek__text{font-size:.95rem;line-height:1.55;color:var(--vld-mist);max-height:200px;overflow-y:auto;
+  white-space:pre-wrap;}
+
+/* ── Список «Книга начал» ── */
+.vld-list{display:flex;flex-direction:column;gap:10px;width:100%;max-width:640px;margin:6px auto 0;}
+.vld-greet{position:relative;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  padding:14px 16px;border-radius:3px;color:inherit;font:inherit;border:1px solid var(--vld-line);
+  background:linear-gradient(170deg, rgba(26,22,38,.7), rgba(11,10,14,.85));
+  transition:border-color .18s ease, transform .18s ease;}
+.vld-greet:hover{border-color:var(--vld-blood-2);transform:translateX(4px);}
+.vld-greet:focus-visible{outline:2px solid var(--vld-blood-3);outline-offset:2px;}
+.vld-greet__icon{width:34px;height:34px;flex:none;color:var(--vld-blood-3);}
+.vld-greet__icon svg{width:100%;height:100%;}
+.vld-greet__text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.vld-greet__title{font-family:var(--vld-font-head);font-size:.95rem;letter-spacing:.05em;color:var(--vld-bone);}
+.vld-greet__excerpt{font-size:.86em;color:var(--vld-mist);opacity:.8;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.vld-greet__pick{font-family:var(--vld-font-head);font-size:.68rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--vld-gold);white-space:nowrap;}
+
+/* ── Финал: дверь ── */
+.vld-door{position:relative;width:min(420px,86%);height:240px;margin:8px auto;perspective:800px;}
+.vld-door__panel{position:absolute;inset:0;border:1px solid var(--vld-line);border-radius:3px;
+  background:linear-gradient(105deg, #17131f 0%, #0e0c14 58%, #120f1a 100%);
+  box-shadow:0 0 60px rgba(196,30,46,.2), inset 0 0 40px rgba(0,0,0,.6);
+  transform-origin:left center;transition:transform 1.6s cubic-bezier(.7,0,.3,1);}
+.vld-door--open .vld-door__panel{transform:rotateY(-72deg);}
+.vld-door__light{position:absolute;inset:0;border-radius:3px;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%, rgba(196,30,46,.34), rgba(196,30,46,.05) 60%, transparent);
+  transition:opacity 1.8s ease .5s;}
+.vld-door--open .vld-door__light{opacity:1;}
+.vld-door__handle{position:absolute;right:16px;top:50%;width:8px;height:8px;border-radius:50%;
+  transform:translateY(-50%);background:var(--vld-gold);box-shadow:0 0 10px rgba(184,150,90,.6);}
+
+/* ── ЭКГ (лаборатория-мотив на пути) ── */
+.vld-ecg{width:100%;max-width:420px;height:44px;color:var(--vld-blood-3);opacity:.75;margin:4px auto 0;}
+.vld-ecg path{stroke-dasharray:340;stroke-dashoffset:340;animation:vld-ecg 3.2s linear infinite;}
+@keyframes vld-ecg{to{stroke-dashoffset:-340;}}
+
+/* ── Звук ── */
+.vld-sound{position:absolute;top:14px;right:14px;z-index:5;width:36px;height:36px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;
+  background:rgba(11,10,14,.6);border:1px solid var(--vld-line);color:var(--vld-gold);
+  transition:border-color .15s ease, color .15s ease;}
+.vld-sound:hover{border-color:var(--vld-gold-2);color:var(--vld-bone);}
+.vld-sound:focus-visible{outline:2px solid var(--vld-gold-2);outline-offset:2px;}
+.vld-sound svg{width:18px;height:18px;}
+.vld-sound--off{opacity:.55;}
+
+/* ── Хэдер завершённого чата ── */
+.vld-header{display:flex;align-items:center;gap:12px;min-width:0;}
+.vld-header::before,.vld-header::after{content:'';flex:1;height:1px;background:var(--vld-line);}
+.vld-header__mark{color:var(--vld-blood-3);font-size:1.05em;}
+.vld-header__title{font-family:var(--vld-font-head);font-size:.8em;letter-spacing:.14em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--vld-mist);}
+.vld-header__restart{background:transparent;border:none;color:var(--vld-gold);cursor:pointer;font:inherit;
+  font-size:.85em;opacity:0;padding:2px 8px;border-radius:2px;transition:opacity .15s ease, background .15s ease;}
+.vld-header:hover .vld-header__restart,.vld-header__restart:focus-visible{opacity:.6;}
+.vld-header__restart:hover{opacity:1;background:rgba(184,150,90,.14);}
+@media (hover:none){.vld-header__restart{opacity:.45;}}
+
+/* ── Появление экрана ── */
+.vld-enter{animation:vld-enter .55s ease both;}
+@keyframes vld-enter{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.vld-root.ah-mode-header{min-height:0;padding:2px 0;}
+.vld-root.ah-mode-header .vld-fog,.vld-root.ah-mode-header .vld-vignette{display:none;}
+
+@media (max-width:560px){
+  .vld-scene{padding:20px 14px 24px;}
+  .vld-grid{grid-template-columns:1fr;}
+  .vld-lead{font-size:1rem;}
+}
+@media (prefers-reduced-motion: reduce){
+  .vld-fog,.vld-drip,.vld-moon::after,.vld-btn--pulse,.vld-ecg path,.vld-enter{animation:none !important;}
+  .vld-door__panel,.vld-door__light{transition:none !important;}
+}
+</style>
+
+<div class="vld-root" id="vld-root"></div>
+
+<script>
+// Сущности конкатенацией: пайплайн декодирует entities в интро-фрагменте.
+const E_AMP = '&' + 'amp;', E_LT = '&' + 'lt;', E_GT = '&' + 'gt;', E_QUOT = '&' + 'quot;', E_APOS = '&' + '#39;';
+const esc = (s) => String(s ?? '')
+    .replaceAll('&', E_AMP).replaceAll('<', E_LT).replaceAll('>', E_GT)
+    .replaceAll('"', E_QUOT).replaceAll("'", E_APOS);
+const mdLite = (s) => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+
+// ── SVG-иконки (инлайн, stroke: currentColor; эмодзи-иконки не используем) ──
+const ICONS = {
+    feather: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 4.2c-2.8-1.6-7-1-9.9 1.9-2.4 2.4-3 5.6-3.3 7.9l-2.6 5.6"/><path d="M4.4 19.6l5.6-2.6c2.3-.3 5.5-.9 7.9-3.3 2.9-2.9 3.5-7.1 1.9-9.9"/><path d="M9 15l6-6"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4"/><path d="M10 3v6.3L4.8 17a2.4 2.4 0 0 0 2.1 3.6h10.2a2.4 2.4 0 0 0 2.1-3.6L14 9.3V3"/><path d="M7.5 14h9"/><path d="M9.5 17.5h5"/></svg>',
+    bloodline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M12 7.2v3.3"/><path d="M12 10.5L6.8 15"/><path d="M12 10.5l5.2 4.5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M17 4.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/></svg>',
+    door: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4.5A1.5 1.5 0 0 1 5.5 3H15a1.5 1.5 0 0 1 1.5 1.5V21"/><path d="M2.5 21h19"/><circle cx="13" cy="12" r=".9"/><path d="M16.5 21v-4"/></svg>',
+    scroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H7"/><path d="M19 17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2"/><path d="M8 9h7"/><path d="M8 12.5h7"/><path d="M8 16h4.5"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L6.5 9H3v6h3.5L11 18.5z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L6.5 9H3v6h3.5L11 18.5z"/><path d="M15.5 9.5l5 5"/><path d="M20.5 9.5l-5 5"/></svg>',
+};
+
+window.AHCORE_TEMPLATE = {
+
+    /**
+     * Хэдер завершённого чата: ❦ + название приветствия + hover-рестарт.
+     */
+    header(bridge, host) {
+        const B = bridge;
+        const g = B.greetings[B.state.greeting] ?? {};
+        const title = g.title || B.strings.startFallback;
+        host.querySelector('#vld-root').classList.add('ah-mode-header');
+        host.querySelector('#vld-root').innerHTML = `
+<div class="vld-header">
+  <span class="vld-header__mark">❦</span>
+  <span class="vld-header__title">${esc(title)}</span>
+  <button class="vld-header__restart" data-action="restart" title="${esc(B.strings.restart)}">↺</button>
+</div>`;
+        host.addEventListener('click', (e) => {
+            if (e.target.closest('[data-action="restart"]')) B.restart();
+        });
+    },
+
+    /**
+     * @param {object} bridge  мост движка
+     * @param {Element} host   контейнер #ahcore-app
+     */
+    mount(bridge, host) {
+        const B = bridge;
+        const L = B.lang;
+        const root = host.querySelector('#vld-root');
+
+        // ─────────────────────────────────────────────── тексты RU/EN
+        const T = {
+            ru: {
+                enter: 'Войти в башню',
+                begin: 'Прикоснуться к тьме',
+                seal: 'Скрепить кровью',
+                clear: 'Стереть',
+                skip: 'Другие начала',
+                back: '← Назад',
+                restart: B.strings.restart,
+                overline1: 'Drakon Corporation · Нью-Йорк · 2014',
+                title1: 'Двадцать восьмой этаж <em>не знает солнца</em>',
+                lead1: 'Говорят, он не появляется при свете. Говорят, ему девять веков. Говорят, свои контракты он подписывает кровью — и не нарушает их никогда.',
+                chapter: 'Глава',
+                paperTitle: 'Контракт о десяти встречах',
+                paperBody: 'Кэтрин Марлоу получила невозможное: эксклюзивное интервью с затворником-миллиардером Владимиром Дракулешти. Десять личных встреч. Его условия. Его контроль над каждым словом, что попадёт в статью.',
+                paperAsk: 'Подпиши контракт — и двери башни откроются.',
+                sigHint: 'распишись здесь…',
+                chooseTitle: 'Как ты войдёшь в его историю?',
+                chooseSub: 'Каждый путь — отдельное начало. Подсмотри сцену, прежде чем выбрать.',
+                num: 'Путь',
+                p1: 'Интервью',
+                p1d: 'Десять встреч с хищником. Каждый вопрос — на его территории и по его правилам.',
+                p2: 'Лаборатория',
+                p2d: 'Drakon вкладывает миллиарды в генетику. Что ищет фармацевтический отдел — и что скрывает?',
+                p3: 'Кровная линия',
+                p3d: 'Пройди по векам рода Дракулешти. Найди след младшего сына — Влэдуца, чья судьба неизвестна.',
+                p4: 'Вечная ночь',
+                p4d: 'Забудь человечность. Правь его ночной империей. Но власть всегда имеет цену.',
+                qInterview: 'С каким вопросом ты войдёшь в первый кабинет?',
+                qInterview1: 'Честно и прямо', qInterview1d: 'Факты, досье, прямой взгляд. Ты здесь за правдой.',
+                qInterview2: 'Дерзко и остро', qInterview2d: 'Зацепить за живое — так, чтобы маска треснула.',
+                qInterview3: 'Тихо и наблюдательно', qInterview3d: 'Смотреть. Слушать. Замечать то, что скрыто.',
+                qLab: 'Твоя область исследований?',
+                qLab1: 'Генетика проклятия', qLab1d: 'Что делает вампира вампиром — на уровне кода?',
+                qLab2: 'Состав крови', qLab2d: 'Его кровь отличается. Доктор Кроули пока не знает, насколько.',
+                qLab3: 'Секрет долголетия', qLab3d: 'Официальная цель проекта. Официальная — не значит настоящая.',
+                qBlood: 'Что станет твоим инструментом?',
+                qBlood1: 'Архивы Сигишоары', qBlood1d: 'Дом Дракулешти: записи, печати, пепел веков.',
+                qBlood2: 'ДНК-генеалогия', qBlood2d: 'Найти живых потомков по крови — тихо и без свидетелей.',
+                qBlood3: 'Письма Шарлотты', qBlood3d: 'Английский историк 1889 года уже искала его. Письмо сохранилось.',
+                nightTitle: 'Отвергнуть человечность?',
+                nightLead: 'Империя хищников не прощает колебаний. Трон — навсегда. Цена — тоже.',
+                nightYes: 'Стать его королевой',
+                nightNo: 'Ещё не время',
+                bookTitle: 'Книга начал',
+                bookSub: 'Все пять openings этой истории — листай, подсматривай, выбирай.',
+                pick: 'Выбрать',
+                doorOverline: 'Контракт подписан',
+                doorTitle: 'Двери открываются…',
+                peek: 'Подсмотреть',
+                peekHide: 'Скрыть',
+                soundOn: 'Звук включён',
+                soundOff: 'Звук выключен',
+            },
+            en: {
+                enter: 'Enter the tower',
+                begin: 'Touch the dark',
+                seal: 'Seal it in blood',
+                clear: 'Clear',
+                skip: 'Other beginnings',
+                back: '← Back',
+                restart: B.strings.restart,
+                overline1: 'Drakon Corporation · New York · 2014',
+                title1: 'The twenty-eighth floor <em>never sees the sun</em>',
+                lead1: 'They say he never steps into daylight. They say he is nine centuries old. They say he signs his contracts in blood — and never breaks them.',
+                chapter: 'Chapter',
+                paperTitle: 'The Contract of Ten Meetings',
+                paperBody: 'Katherine Marlowe got the impossible: an exclusive interview with the reclusive billionaire Vladimir Drăculești. Ten personal meetings. His terms. His control over every word that reaches print.',
+                paperAsk: 'Sign the contract — and the tower doors will open.',
+                sigHint: 'sign here…',
+                chooseTitle: 'How will you enter his story?',
+                chooseSub: 'Each path is its own beginning. Peek at the scene before you choose.',
+                num: 'Path',
+                p1: 'The Interview',
+                p1d: 'Ten meetings with a predator. Every question on his ground, by his rules.',
+                p2: 'The Laboratory',
+                p2d: 'Drakon pours billions into genetics. What is the pharma division searching for — and hiding?',
+                p3: 'The Bloodline',
+                p3d: 'Walk the centuries of House Drăculești. Find the trace of the younger son — Vlăduț, whose fate is unknown.',
+                p4: 'The Eternal Night',
+                p4d: 'Forget humanity. Rule his nocturnal empire. But power always comes at a price.',
+                qInterview: 'With what question will you enter his office?',
+                qInterview1: 'Honest and direct', qInterview1d: 'Facts, files, a level gaze. You are here for the truth.',
+                qInterview2: 'Bold and sharp', qInterview2d: 'Strike a nerve — hard enough to crack the mask.',
+                qInterview3: 'Quiet and watchful', qInterview3d: 'Watch. Listen. Notice what is meant to stay hidden.',
+                qLab: 'Your field of research?',
+                qLab1: 'Genetics of the curse', qLab1d: 'What makes a vampire a vampire — at the level of code?',
+                qLab2: 'Composition of blood', qLab2d: 'His blood is different. Dr. Crowley does not yet know how much.',
+                qLab3: 'The secret of longevity', qLab3d: 'The project’s official goal. Official — not actual.',
+                qBlood: 'What will be your instrument?',
+                qBlood1: 'Archives of Sighișoara', qBlood1d: 'House Drăculești: records, seals, the ash of centuries.',
+                qBlood2: 'DNA genealogy', qBlood2d: 'Find living descendants by blood — quietly, without witnesses.',
+                qBlood3: 'Charlotte’s letters', qBlood3d: 'An English historian already searched for him in 1889. The letter survived.',
+                nightTitle: 'Reject humanity?',
+                nightLead: 'A predator’s empire forgives no hesitation. The throne is forever. So is the price.',
+                nightYes: 'Become his queen',
+                nightNo: 'Not yet',
+                bookTitle: 'The Book of Beginnings',
+                bookSub: 'All five openings of this story — browse, peek, choose.',
+                pick: 'Choose',
+                doorOverline: 'The contract is sealed',
+                doorTitle: 'The doors are opening…',
+                peek: 'Peek',
+                peekHide: 'Hide',
+                soundOn: 'Sound on',
+                soundOff: 'Sound off',
+            },
+        };
+        // Опечатка-защита больше не нужна (артефакт убран из первоисточника).
+
+        const t = (key) => T[L]?.[key] ?? T.en[key] ?? key;
+
+        // ─────────────────────────────────────────────── состояние
+        // Визуально-локальное: текущий экран, peek, канвас.
+        // Переживает перезаход: bridge.patch({step, answers, vars}).
+        const SCREENS = ['prologue', 'contract', 'path', 'detail', 'night', 'book', 'door'];
+        let peekIndex = null;
+        let screen = 'prologue';
+        let finalizing = false;
+        let audioOn = false;
+
+        let path = B.state.vars?.path ?? null;        // interview | lab | bloodline | night
+        let approach = B.state.vars?.approach ?? null; // выбор на детальном шаге
+
+        const SWIPES = Array.isArray(B.swipes) ? B.swipes : [];
+
+        // ─────────────────────────────────────────────── WebAudio эмбиент
+        // Дрон + сердцебиение генерируются осцилляторами: без аудиофайлов.
+        let AC = null, master = null, heartTimer = null;
+        function startAudio() {
+            if (AC) { resumeAudio(); return; }
+            try {
+                AC = new (window.AudioContext || window.webkitAudioContext)();
+                master = AC.createGain();
+                master.gain.value = audioOn ? 0.16 : 0;
+                master.connect(AC.destination);
+                // Дрон: два расстроенных пилообразных через lowpass — «дыхание башни».
+                const lp = AC.createBiquadFilter();
+                lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 0.7;
+                lp.connect(master);
+                const droneGain = AC.createGain(); droneGain.gain.value = 0.35; droneGain.connect(lp);
+                for (const f of [55, 55.9, 110.4]) {
+                    const o = AC.createOscillator();
+                    o.type = 'sawtooth'; o.frequency.value = f;
+                    const g = AC.createGain(); g.gain.value = f > 100 ? 0.12 : 0.3;
+                    o.connect(g); g.connect(droneGain); o.start();
+                }
+                // Сердцебиение: пары глухих ударов ~46 bpm.
+                const beat = (when, freq, vol) => {
+                    const o = AC.createOscillator();
+                    o.type = 'sine'; o.frequency.setValueAtTime(freq, when);
+                    o.frequency.exponentialRampToValueAtTime(freq * 0.55, when + 0.14);
+                    const g = AC.createGain();
+                    g.gain.setValueAtTime(0.0001, when);
+                    g.gain.exponentialRampToValueAtTime(vol, when + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.16);
+                    o.connect(g); g.connect(master);
+                    o.start(when); o.stop(when + 0.2);
+                };
+                const heart = () => {
+                    const now = AC.currentTime;
+                    beat(now, 62, 0.9);
+                    beat(now + 0.24, 52, 0.55);
+                };
+                heart();
+                heartTimer = setInterval(heart, 1350);
+            } catch (e) { console.warn('[vlad-nyx] audio unavailable', e); }
+        }
+        function resumeAudio() { AC?.resume?.().catch?.(() => {}); }
+        function toggleAudio() {
+            audioOn = !audioOn;
+            if (audioOn) { startAudio(); }
+            if (master) {
+                master.gain.setTargetAtTime(audioOn ? 0.16 : 0.0001, AC.currentTime, 0.2);
+            }
+            render();
+        }
+        function stopAudio() {
+            if (heartTimer) { clearInterval(heartTimer); heartTimer = null; }
+            try { AC?.close?.(); } catch { /* ignore */ }
+            AC = null; master = null;
+        }
+        $(window).on('pagehide', stopAudio);
+
+        // ─────────────────────────────────────────────── canvas-подпись
+        let sigDrawn = false;
+        function initSignature() {
+            const canvas = root.querySelector('#vld-sign');
+            const wrap = root.querySelector('.vld-canvas-wrap');
+            if (!canvas) return;
+            const ctx2d = canvas.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+            ctx2d.scale(dpr, dpr);
+            ctx2d.lineWidth = 1.8; ctx2d.lineCap = 'round'; ctx2d.lineJoin = 'round';
+            ctx2d.strokeStyle = '#c41e2e';
+            ctx2d.shadowColor = 'rgba(196,30,46,.7)'; ctx2d.shadowBlur = 6;
+            let drawing = false, strokes = 0;
+            const pos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                return [e.clientX - r.left, e.clientY - r.top];
+            };
+            canvas.addEventListener('pointerdown', (e) => {
+                drawing = true; canvas.setPointerCapture(e.pointerId);
+                const [x, y] = pos(e);
+                ctx2d.beginPath(); ctx2d.moveTo(x, y);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!drawing) return;
+                const [x, y] = pos(e);
+                ctx2d.lineTo(x, y); ctx2d.stroke(); strokes++;
+                if (strokes > 4 && !sigDrawn) {
+                    sigDrawn = true; wrap?.classList.add('vld-drawn');
+                    const btn = root.querySelector('[data-action="seal"]');
+                    if (btn) btn.disabled = false;
+                }
+            });
+            canvas.addEventListener('pointerup', () => { drawing = false; ctx2d.beginPath(); });
+            if (B.state.vars?.signed) {
+                // Контракт уже подписан в прошлой сессии — отмечаем сразу.
+                sigDrawn = true; wrap?.classList.add('vld-drawn');
+                const btn = root.querySelector('[data-action="seal"]');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // ─────────────────────────────────────────────── рендер-хелперы
+        const peekBtn = (idx) => `
+<button class="vld-peek-btn" data-action="peek" data-greeting="${idx}">${esc(peekIndex === idx ? t('peekHide') : t('peek'))}</button>`;
+
+        const peekPanel = () => {
+            if (peekIndex == null) return '';
+            const g = B.greetings[peekIndex] ?? {};
+            const text = SWIPES[peekIndex] ?? '';
+            return `
+<div class="vld-peek">
+  <div class="vld-peek__title">${esc(g.emoji ?? '❦')} ${esc(g.title ?? '')}</div>
+  <div class="vld-peek__text">${mdLite(text)}</div>
+</div>`;
+        };
+
+        const progress = (num, total) => `
+<div class="vld-progress" aria-hidden="true">
+  <span>${esc(t('chapter'))} ${esc(['I','II','III','IV','V','VI','VII'][num] ?? num)}</span>
+  <span class="vld-progress__bar"><i style="transform:scaleX(${Math.max(0.06, (num + 1) / total)})"></i></span>
+  <span>${esc(['I','II','III','IV','V','VI','VII'][total - 1] ?? total)}</span>
+</div>`;
+
+        const soundBtn = () => `
+<button class="vld-sound${audioOn ? '' : ' vld-sound--off'}" data-action="sound" title="${esc(audioOn ? t('soundOn') : t('soundOff'))}" aria-label="${esc(audioOn ? t('soundOn') : t('soundOff'))}">
+  ${audioOn ? ICONS.soundOn : ICONS.soundOff}
+</button>`;
+
+        const chrome = () => `<div class="vld-fog"></div><div class="vld-fog vld-fog--2"></div><div class="vld-vignette"></div>`;
+
+        const CARD_META = {
+            interview: { icon: ICONS.feather, num: 'I', name: () => t('p1'), desc: () => t('p1d'), greeting: 0 },
+            lab:       { icon: ICONS.flask,   num: 'II', name: () => t('p2'), desc: () => t('p2d'), greeting: 1 },
+            bloodline: { icon: ICONS.bloodline, num: 'III', name: () => t('p3'), desc: () => t('p3d'), greeting: 2 },
+            night:     { icon: ICONS.moon,    num: 'IV', name: () => t('p4'), desc: () => t('p4d'), greeting: 3 },
+        };
+
+        // ─────────────────────────────────────────────── экраны
+        function scenePrologue() {
+            const drips = Array.from({ length: 7 }, (_, i) =>
+                `<span class="vld-drip" style="left:${8 + i * 13 + (i % 2) * 4}%;animation-delay:${(i * 1.7).toFixed(1)}s;animation-duration:${6 + (i % 3)}s"></span>`).join('');
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  <div class="vld-moon" aria-hidden="true">${drips}</div>
+  <p class="vld-overline">${esc(t('overline1'))}</p>
+  <h1 class="vld-title">${t('title1')}</h1>
+  <div class="vld-lead"><p>${esc(t('lead1'))}</p></div>
+  <div class="vld-actions">
+    <button class="vld-btn vld-btn--blood vld-btn--pulse" data-action="begin">${esc(t('begin'))}</button>
+    <button class="vld-btn vld-btn--ghost" data-action="book">${esc(t('skip'))}</button>
+  </div>
+</section>`;
+        }
+
+        function sceneContract() {
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  ${progress(1, 5)}
+  <div class="vld-paper">
+    <h3>${esc(t('paperTitle'))}</h3>
+    <p>${esc(t('paperBody'))}</p>
+    <p>${esc(t('paperAsk'))}</p>
+    <div class="vld-paper__sig">
+      <div class="vld-canvas-wrap">
+        <canvas id="vld-sign" aria-label="${esc(t('sigHint'))}"></canvas>
+        <div class="vld-canvas-hint">${esc(t('sigHint'))}</div>
+      </div>
+    </div>
+  </div>
+  <div class="vld-actions">
+    <button class="vld-btn vld-btn--ghost" data-action="back" data-to="prologue">${esc(t('back'))}</button>
+    <button class="vld-btn" data-action="seal" disabled>${esc(t('seal'))}</button>
+  </div>
+</section>`;
+        }
+
+        function scenePath() {
+            const order = ['interview', 'lab', 'bloodline', 'night'];
+            const cards = order.map((key) => {
+                const m = CARD_META[key];
+                return `
+<div class="vld-card" data-action="path" data-path="${key}" role="button" tabindex="0">
+  <div class="vld-card__top">
+    <span class="vld-card__icon">${m.icon}</span>
+    ${peekBtn(m.greeting)}
+  </div>
+  <span class="vld-card__num">${esc(t('num'))} ${esc(m.num)}</span>
+  <span class="vld-card__name">${esc(m.name())}</span>
+  <span class="vld-card__desc">${esc(m.desc())}</span>
+</div>`;
+            }).join('');
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  ${progress(2, 5)}
+  <p class="vld-overline">${esc(t('chooseSub'))}</p>
+  <h2 class="vld-title" style="font-size:clamp(1.3rem,4.4vw,1.9rem)">${esc(t('chooseTitle'))}</h2>
+  <svg class="vld-ecg" viewBox="0 0 420 44" fill="none" aria-hidden="true">
+    <path d="M0 22 H140 l10 -14 l8 26 l9 -34 l8 22 h40 l8 -10 l7 10 H420" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  <div class="vld-grid">${cards}</div>
+  <div class="vld-actions">
+    <button class="vld-btn vld-btn--ghost" data-action="back" data-to="contract">${esc(t('back'))}</button>
+    <button class="vld-btn vld-btn--ghost" data-action="book">${esc(t('skip'))}</button>
+  </div>
+</section>`;
+        }
+
+        function sceneDetail() {
+            const sets = {
+                interview: {
+                    q: 'qInterview',
+                    opts: [
+                        ['honest', 'qInterview1', 'qInterview1d', ICONS.feather],
+                        ['sharp', 'qInterview2', 'qInterview2d', ICONS.feather],
+                        ['quiet', 'qInterview3', 'qInterview3d', ICONS.scroll],
+                    ],
+                },
+                lab: {
+                    q: 'qLab',
+                    opts: [
+                        ['genetics', 'qLab1', 'qLab1d', ICONS.flask],
+                        ['blood', 'qLab2', 'qLab2d', ICONS.bloodline],
+                        ['longevity', 'qLab3', 'qLab3d', ICONS.moon],
+                    ],
+                },
+                bloodline: {
+                    q: 'qBlood',
+                    opts: [
+                        ['archives', 'qBlood1', 'qBlood1d', ICONS.scroll],
+                        ['dna', 'qBlood2', 'qBlood2d', ICONS.bloodline],
+                        ['letters', 'qBlood3', 'qBlood3d', ICONS.feather],
+                    ],
+                },
+            };
+            const set = sets[path] ?? sets.interview;
+            const cards = set.opts.map(([id, nameKey, descKey, icon]) => `
+<div class="vld-card" data-action="detail" data-detail="${id}" role="button" tabindex="0">
+  <div class="vld-card__top">
+    <span class="vld-card__icon">${icon}</span>
+  </div>
+  <span class="vld-card__name">${esc(t(nameKey))}</span>
+  <span class="vld-card__desc">${esc(t(descKey))}</span>
+</div>`).join('');
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  ${progress(3, 5)}
+  <h2 class="vld-title" style="font-size:clamp(1.3rem,4.4vw,1.9rem)">${esc(t(set.q))}</h2>
+  <div class="vld-grid">${cards}</div>
+  <div class="vld-actions">
+    <button class="vld-btn vld-btn--ghost" data-action="back" data-to="path">${esc(t('back'))}</button>
+  </div>
+</section>`;
+        }
+
+        function sceneNight() {
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  ${progress(3, 5)}
+  <div class="vld-moon" style="width:110px;height:110px" aria-hidden="true"></div>
+  <h2 class="vld-title">${esc(t('nightTitle'))}</h2>
+  <div class="vld-lead"><p>${esc(t('nightLead'))}</p></div>
+  <div class="vld-actions">
+    <button class="vld-btn" data-action="back" data-to="path">${esc(t('nightNo'))}</button>
+    <button class="vld-btn vld-btn--blood" data-action="detail" data-detail="queen">${esc(t('nightYes'))}</button>
+  </div>
+</section>`;
+        }
+
+        function sceneBook() {
+            const items = B.greetings.map((g) => {
+                const idx = g.index;
+                const icon = idx === 0 ? ICONS.feather : idx === 1 ? ICONS.flask
+                    : idx === 2 ? ICONS.bloodline : idx === 3 ? ICONS.moon : ICONS.scroll;
+                return `
+<div class="vld-greet" data-action="finish" data-index="${idx}" role="button" tabindex="0">
+  <span class="vld-greet__icon">${icon}</span>
+  <span class="vld-greet__text">
+    <span class="vld-greet__title">${esc(g.title)}</span>
+    ${g.excerpt ? `<span class="vld-greet__excerpt">${esc(g.excerpt)}</span>` : ''}
+  </span>
+  ${peekBtn(idx)}
+  <span class="vld-greet__pick">${esc(t('pick'))}</span>
+</div>`;
+            }).join('');
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  ${soundBtn()}
+  ${progress(4, 5)}
+  <h2 class="vld-title" style="font-size:clamp(1.3rem,4.4vw,1.9rem)">${esc(t('bookTitle'))}</h2>
+  <p class="vld-overline">${esc(t('bookSub'))}</p>
+  <div class="vld-list">${items}</div>
+  ${peekPanel()}
+  <div class="vld-actions">
+    <button class="vld-btn vld-btn--ghost" data-action="back" data-to="prologue">${esc(t('back'))}</button>
+  </div>
+</section>`;
+        }
+
+        function sceneDoor(greetingIndex) {
+            return `
+<section class="vld-scene vld-scene--center vld-enter">
+  <p class="vld-overline">${esc(t('doorOverline'))}</p>
+  <h2 class="vld-title">${esc(t('doorTitle'))}</h2>
+  <div class="vld-door" id="vld-door">
+    <div class="vld-door__light"></div>
+    <div class="vld-door__panel"><span class="vld-door__handle"></span></div>
+  </div>
+</section>`;
+        }
+
+        // ─────────────────────────────────────────────── роутинг/финал
+        const GREETING_BY_PATH = { interview: 0, lab: 1, bloodline: 2, night: 3 };
+
+        function persist() {
+            B.patch({ step: screen, answers: { path, approach }, vars: { path, approach, signed: sigDrawn } });
+        }
+
+        async function finish(greetingIndex) {
+            if (finalizing) return;
+            finalizing = true;
+            try {
+                persist();
+                render('door');
+                // Дверь открывается, затем финал: движок вставит приветствие и хэдер.
+                setTimeout(async () => {
+                    try {
+                        await B.finalize(greetingIndex);
+                    } finally { finalizing = false; }
+                }, 1400);
+            } catch (e) {
+                finalizing = false;
+                console.error('[vlad-nyx] finish failed', e);
+            }
+        }
+
+        function render(next) {
+            if (next) screen = next;
+            if (screen === 'prologue') root.innerHTML = chrome() + scenePrologue();
+            else if (screen === 'contract') { root.innerHTML = chrome() + sceneContract(); initSignature(); }
+            else if (screen === 'path') root.innerHTML = chrome() + scenePath();
+            else if (screen === 'detail') root.innerHTML = chrome() + sceneDetail();
+            else if (screen === 'night') root.innerHTML = chrome() + sceneNight();
+            else if (screen === 'book') root.innerHTML = chrome() + sceneBook();
+            else if (screen === 'door') root.innerHTML = chrome() + sceneDoor();
+            else root.innerHTML = chrome() + scenePrologue();
+            if (screen === 'door') {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        root.querySelector('#vld-door')?.classList.add('vld-door--open');
+                    });
+                });
+            }
+            persist();
+        }
+
+        // ─────────────────────────────────────────────── события
+        async function onAction(el) {
+            const action = el.dataset.action;
+            if (action === 'sound') return toggleAudio();
+            if (action === 'begin') { startAudio(); audioOn = true; return render('contract'); }
+            if (action === 'seal') { sigDrawn = true; persist(); return render('path'); }
+            if (action === 'book') return render('book');
+            if (action === 'back') return render(el.dataset.to || 'prologue');
+            if (action === 'path') {
+                path = el.dataset.path;
+                persist();
+                return render(path === 'night' ? 'night' : 'detail');
+            }
+            if (action === 'detail') {
+                approach = el.dataset.detail;
+                const idx = path === 'night' ? GREETING_BY_PATH.night : GREETING_BY_PATH[path];
+                persist();
+                if (Number.isInteger(idx)) return finish(idx);
+                return render('book');
+            }
+            if (action === 'peek') {
+                const idx = Number(el.dataset.greeting);
+                peekIndex = peekIndex === idx ? null : idx;
+                render();
+                root.querySelector('.vld-peek')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            if (action === 'finish') return finish(Number(el.dataset.index));
+        }
+
+        host.addEventListener('click', (e) => {
+            const el = e.target.closest('[data-action]');
+            if (!el || !host.contains(el)) return;
+            Promise.resolve(onAction(el)).catch((err) => console.error('[vlad-nyx]', err));
+        });
+        host.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const el = e.target.closest('[data-action]');
+            if (!el || !host.contains(el)) return;
+            e.preventDefault();
+            Promise.resolve(onAction(el)).catch((err) => console.error('[vlad-nyx]', err));
+        });
+
+        // Резюм: подпись и путь переживают перезаход через bridge.patch → vars.
+        if (B.state.completed) {
+            // Движок сам покажет хэдер (renderHeader) — здесь ничего не рисуем.
+            return;
+        }
+        sigDrawn = Boolean(B.state.vars?.signed);
+        if (path && sigDrawn) screen = 'detail';
+        else if (path === 'night') screen = 'night';
+        else if (path) screen = 'detail';
+        else if (sigDrawn) screen = 'path';
+        render();
+    },
+};
+</script>
