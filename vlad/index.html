@@ -174,7 +174,9 @@ body{background:var(--vld-ink);}
    scrollIntoView не спасает — показываем оверлеем поверх сцены. */
 .vld-peek-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   padding:20px;background:rgba(4,3,6,.72);backdrop-filter:blur(3px);animation:vld-enter .25s ease both;}
-.vld-peek-overlay .vld-peek{max-width:620px;margin:0;box-shadow:0 24px 70px rgba(0,0,0,.7);}
+.vld-peek-overlay .vld-peek{max-width:620px;margin:0;background:#17131f;
+  border-color:rgba(196,30,46,.5);
+  box-shadow:0 0 0 1px rgba(196,30,46,.25), 0 24px 70px rgba(0,0,0,.85);}
 .vld-peek-overlay .vld-peek__text{max-height:min(46vh,320px);}
 
 /* ── Список «Книга начал» ── */
@@ -644,6 +646,7 @@ window.AHCORE_TEMPLATE = {
     <button class="vld-btn vld-btn--ghost" data-action="back" data-to="contract">${esc(t('back'))}</button>
     <button class="vld-btn vld-btn--ghost" data-action="book">${esc(t('skip'))}</button>
   </div>
+  ${peekPanel()}
 </section>`;
         }
 
