@@ -33,8 +33,10 @@
   --vld-font-body:'Cormorant Garamond',Georgia,serif;
 }
 *,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0!important;padding:0!important;overflow-x:clip;}
-body{background:var(--vld-ink);}
+html,body{margin:0!important;padding:0!important;}
+/* Мобильные: тач-скролл внутри fullscreen-iframe. overflow-x режем, по Y — скроллим. */
+html{overflow-x:clip;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+body{background:var(--vld-ink);overflow-x:clip;}
 
 .vld-root{
   position:relative;color:var(--vld-bone);font-family:var(--vld-font-body);
