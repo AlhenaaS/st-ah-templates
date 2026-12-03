@@ -170,6 +170,13 @@ body{background:var(--vld-ink);}
 .vld-peek__text{font-size:.95rem;line-height:1.55;color:var(--vld-mist);max-height:200px;overflow-y:auto;
   white-space:pre-wrap;}
 
+/* Peek как модалка: в fullscreen панель внизу страницы уходит за экран и
+   scrollIntoView не спасает — показываем оверлеем поверх сцены. */
+.vld-peek-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(4,3,6,.72);backdrop-filter:blur(3px);animation:vld-enter .25s ease both;}
+.vld-peek-overlay .vld-peek{max-width:620px;margin:0;box-shadow:0 24px 70px rgba(0,0,0,.7);}
+.vld-peek-overlay .vld-peek__text{max-height:min(46vh,320px);}
+
 /* ── Список «Книга начал» ── */
 .vld-list{display:flex;flex-direction:column;gap:10px;width:100%;max-width:640px;margin:6px auto 0;}
 .vld-greet{position:relative;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
@@ -537,9 +544,12 @@ window.AHCORE_TEMPLATE = {
             const g = B.greetings[peekIndex] ?? {};
             const text = SWIPES[peekIndex] ?? '';
             return `
-<div class="vld-peek">
-  <div class="vld-peek__title">${esc(g.emoji ?? '❦')} ${esc(g.title ?? '')}</div>
-  <div class="vld-peek__text">${mdLite(text)}</div>
+<div class="vld-peek-overlay" data-action="peek-close" role="dialog" aria-modal="true">
+  <div class="vld-peek" data-action="peek-card">
+    <div class="vld-peek__title">${esc(g.emoji ?? '❦')} ${esc(g.title ?? '')}
+      <button class="vld-peek-btn" data-action="peek-close" style="float:right;margin:-4px -6px 0 10px">✕</button></div>
+    <div class="vld-peek__text">${mdLite(text)}</div>
+  </div>
 </div>`;
         };
 
@@ -723,10 +733,10 @@ window.AHCORE_TEMPLATE = {
   <h2 class="vld-title" style="font-size:clamp(1.3rem,4.4vw,1.9rem)">${esc(t('bookTitle'))}</h2>
   <p class="vld-overline">${esc(t('bookSub'))}</p>
   <div class="vld-list">${items}</div>
-  ${peekPanel()}
   <div class="vld-actions">
     <button class="vld-btn vld-btn--ghost" data-action="back" data-to="prologue">${esc(t('back'))}</button>
   </div>
+  ${peekPanel()}
 </section>`;
         }
 
@@ -811,7 +821,11 @@ window.AHCORE_TEMPLATE = {
                 const idx = Number(el.dataset.greeting);
                 peekIndex = peekIndex === idx ? null : idx;
                 render();
-                root.querySelector('.vld-peek')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            if (action === 'peek-close') {
+                peekIndex = null;
+                render();
                 return;
             }
             if (action === 'finish') return finish(Number(el.dataset.index));
